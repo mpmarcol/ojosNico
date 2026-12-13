@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Tiempo de Descanso</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Encabezado principal -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-sm">
+          <!-- Ícono de reloj / descanso -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
+            Calculadora de Tiempo de Descanso
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Equilibra el uso de pantallas con pausas saludables
+          </p>
+        </div>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Cálculo en tiempo real
+      </span>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Grid superior: Formulario (izquierda) + Resultados (derecha) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Panel de entrada de datos -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-6">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Datos de uso</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Selecciona el equipo y el horario de uso.</p>
+        </div>
+
+        <!-- Selector visual de Tipo de Equipo -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-medium text-slate-700">Tipo de equipo</label>
+          <div class="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Tipo de equipo">
+            <!-- Celular -->
+            <button
+              type="button"
+              data-device="celular"
+              class="device-btn group flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              aria-checked="true"
+              role="radio"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1.5 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span class="text-sm font-semibold">Celular</span>
+              <span class="text-[10px] leading-tight text-center opacity-80 mt-0.5">×1.5 la 1ª h, +0.5 c/30m</span>
+            </button>
+
+            <!-- Computadora -->
+            <button
+              type="button"
+              data-device="computadora"
+              class="device-btn group flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              aria-checked="false"
+              role="radio"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1.5 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="text-sm font-semibold">Computadora</span>
+              <span class="text-[10px] leading-tight text-center opacity-80 mt-0.5">×1.0 la 1ª h, +0.5 c/30m</span>
+            </button>
+
+            <!-- TV -->
+            <button
+              type="button"
+              data-device="tv"
+              class="device-btn group flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              aria-checked="false"
+              role="radio"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1.5 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2zm4 14h8m-4-2v2" />
+              </svg>
+              <span class="text-sm font-semibold">TV</span>
+              <span class="text-[10px] leading-tight text-center opacity-80 mt-0.5">80% de PC (×0.8, +0.4)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horarios de inicio y fin -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Hora de inicio -->
+          <div class="space-y-1.5">
+            <label for="startTime" class="block text-sm font-medium text-slate-700">
+              Hora de inicio
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                type="time"
+                id="startTime"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
+              />
+              <button
+                type="button"
+                id="btnStartNow"
+                class="shrink-0 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition"
+                title="Establecer hora actual"
+              >
+                Ahora
+              </button>
+            </div>
+          </div>
+
+          <!-- Hora de fin -->
+          <div class="space-y-1.5">
+            <label for="endTime" class="block text-sm font-medium text-slate-700">
+              Hora de fin
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                type="time"
+                id="endTime"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
+              />
+              <button
+                type="button"
+                id="btnEndNow"
+                class="shrink-0 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition"
+                title="Establecer hora actual"
+              >
+                Ahora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aviso dinámico de cruce de medianoche o error de validación -->
+        <div id="midnightNotice" class="hidden items-start gap-2.5 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-xs sm:text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 shrink-0 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span>La hora de fin es menor a la de inicio. Se calcula asumiendo que el uso cruzó la medianoche (<strong>día siguiente</strong>).</span>
+        </div>
+
+        <div id="validationAlert" class="hidden items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
+          </svg>
+          <span id="validationMessage">Debe haber al menos 1 minuto de uso para calcular el descanso.</span>
+        </div>
+
+        <!-- Botón para guardar en historial -->
+        <div class="pt-1 flex items-center gap-3">
+          <button
+            type="button"
+            id="btnSaveHistory"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Guardar en el historial
+          </button>
+        </div>
+      </section>
+
+      <!-- Panel de resultados -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Tarjeta destacada: Hora de fin de descanso -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 text-white p-6 sm:p-7 shadow-md">
+          <!-- Decoración sutil -->
+          <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-teal-300/10 blur-2xl pointer-events-none"></div>
+
+          <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Hora de fin de descanso
+              </span>
+              <div class="mt-2 flex items-baseline gap-3 flex-wrap">
+                <span id="resRestEndTime" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums">--:--</span>
+                <span id="resExtraDays" class="hidden px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-semibold">
+                  +1 día
+                </span>
+              </div>
+              <p id="resRestSubtitle" class="mt-2 text-sm text-emerald-100/90">
+                Podrás volver a usar pantallas a partir de esta hora.
+              </p>
+            </div>
+
+            <div class="sm:text-right bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/15 shrink-0">
+              <div class="text-xs text-emerald-100">Equipo seleccionado</div>
+              <div id="resDeviceLabel" class="text-base font-bold mt-0.5">Celular</div>
+              <div id="resUsageRange" class="text-xs text-emerald-100/90 mt-1 tabular-nums">--:-- → --:--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de resumen numérico -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Tiempo de uso total -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              Tiempo de uso total
+            </div>
+            <div id="resUsageDuration" class="mt-2 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">--</div>
+            <div id="resUsageMinutes" class="text-xs text-slate-400 mt-0.5">-- min</div>
+          </div>
+
+          <!-- Multiplicador efectivo promedio -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              Multiplicador efectivo
+            </div>
+            <div id="resMultiplier" class="mt-2 text-xl sm:text-2xl font-bold text-indigo-700 tabular-nums">--</div>
+            <div id="resMultiplierDetail" class="text-xs text-slate-500 mt-0.5 truncate">--</div>
+          </div>
+
+          <!-- Tiempo de descanso total -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Tiempo de descanso
+            </div>
+            <div id="resRestDuration" class="mt-2 text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums">--</div>
+            <div id="resRestMinutes" class="text-xs text-slate-400 mt-0.5">-- min</div>
+          </div>
+        </div>
+
+        <!-- Barra visual / Línea de tiempo proporcional -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-semibold text-slate-800">Proporción Uso vs. Descanso</span>
+            <span id="resProportionText" class="text-slate-500 font-medium">--% uso · --% descanso</span>
+          </div>
+
+          <!-- Barra apilada -->
+          <div class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex">
+            <div
+              id="barUsage"
+              class="h-full bg-indigo-500 transition-all duration-300"
+              style="width: 0%"
+              title="Tiempo de uso"
+            ></div>
+            <div
+              id="barRest"
+              class="h-full bg-emerald-500 transition-all duration-300"
+              style="width: 0%"
+              title="Tiempo de descanso"
+            ></div>
+          </div>
+
+          <!-- Marcadores de línea de tiempo -->
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 tabular-nums pt-0.5">
+            <div class="flex flex-col items-start">
+              <span class="font-semibold text-slate-700" id="tlStart">--:--</span>
+              <span>Inicio uso</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <span class="font-semibold text-indigo-700" id="tlEndUsage">--:--</span>
+              <span>Fin uso</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span class="font-semibold text-emerald-700" id="tlEndRest">--:--</span>
+              <span>Fin descanso</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose detallado por tramos progresivos -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Desglose progresivo por tramos</h3>
+              <p class="text-xs text-slate-500">Cada bloque de tiempo multiplica por su escala correspondiente.</p>
+            </div>
+            <span id="breakdownBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
+              0 tramos
+            </span>
+          </div>
+
+          <div id="breakdownList" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- Filas del desglose generadas por JS -->
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-800">
+            <span>Total descanso acumulado</span>
+            <span id="breakdownTotal" class="text-emerald-700 tabular-nums">--</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Grid inferior: Tabla de referencia + Historial de la sesión -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Tabla de referencia de multiplicadores -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Tabla de tramos progresivos</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Se resaltan todos los tramos completos y el tramo parcial activo.</p>
+          </div>
+          <button
+            type="button"
+            id="btnToggleTable"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition"
+          >
+            Ocultar
+          </button>
+        </div>
+
+        <div id="referenceTableContainer" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200/70">
+                <th class="py-3 px-4 font-semibold">Tramo de uso</th>
+                <th class="py-3 px-4 font-semibold">Celular</th>
+                <th class="py-3 px-4 font-semibold">Computadora</th>
+                <th class="py-3 px-4 font-semibold">TV (80% PC)</th>
+              </tr>
+            </thead>
+            <tbody id="referenceTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Filas generadas dinámicamente por JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Historial de cálculos recientes -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Historial reciente</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Cálculos guardados en esta sesión.</p>
+          </div>
+          <button
+            type="button"
+            id="btnClearHistory"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg text-rose-600 bg-rose-50 hover:bg-rose-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled
+          >
+            Limpiar
+          </button>
+        </div>
+
+        <div id="historyList" class="p-4 space-y-2.5 max-h-[360px] overflow-y-auto">
+          <!-- Estado vacío -->
+          <div id="historyEmpty" class="py-8 text-center text-slate-400 text-sm">
+            Aún no hay cálculos guardados.<br />
+            <span class="text-xs">Presiona "Guardar en el historial" para registrar uno.</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="mt-auto py-5 text-center text-xs text-slate-400">
+    Calculadora de Tiempo de Descanso · Cuida tu vista y tu bienestar digital
+  </footer>
+
+  <!-- Lógica de la aplicación -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ESTADO DE LA APLICACIÓN
+      // =========================================================================
+      const state = {
+        device: 'celular', // 'celular' | 'computadora' | 'tv'
+        lastCalculation: null,
+        history: [],
+        tableVisible: true,
+      };
+
+      const DEVICE_LABELS = {
+        celular: 'Celular',
+        computadora: 'Computadora',
+        tv: 'TV',
+      };
+
+      // Definición de tramos progresivos para la tabla de referencia (de 0-1h hasta 3h 30m+)
+      const REFERENCE_TIERS = [
+        { id: 'tier-1', label: '0h – 1h (60 min)', start: 0, end: 60, celular: '×1.5', pc: '×1.0', tv: '×0.8' },
+        { id: 'tier-2', label: '1h – 1h 30m (30 min)', start: 60, end: 90, celular: '×2.0', pc: '×1.5', tv: '×1.2' },
+        { id: 'tier-3', label: '1h 30m – 2h (30 min)', start: 90, end: 120, celular: '×2.5', pc: '×2.0', tv: '×1.6' },
+        { id: 'tier-4', label: '2h – 2h 30m (30 min)', start: 120, end: 150, celular: '×3.0', pc: '×2.5', tv: '×2.0' },
+        { id: 'tier-5', label: '2h 30m – 3h (30 min)', start: 150, end: 180, celular: '×3.5', pc: '×3.0', tv: '×2.4' },
+        { id: 'tier-6', label: '3h – 3h 30m (30 min)', start: 180, end: 210, celular: '×4.0', pc: '×3.5', tv: '×2.8' },
+        { id: 'tier-more', label: 'Más de 3h 30m (+30 min)', start: 210, end: Infinity, celular: '+0.5 c/ 30m', pc: '+0.5 c/ 30m', tv: '+0.4 c/ 30m' },
+      ];
+
+      // =========================================================================
+      // 2. REFERENCIAS AL DOM
+      // =========================================================================
+      const deviceButtons = document.querySelectorAll('.device-btn');
+      const startTimeInput = document.getElementById('startTime');
+      const endTimeInput = document.getElementById('endTime');
+      const btnStartNow = document.getElementById('btnStartNow');
+      const btnEndNow = document.getElementById('btnEndNow');
+      const btnSaveHistory = document.getElementById('btnSaveHistory');
+
+      const midnightNotice = document.getElementById('midnightNotice');
+      const validationAlert = document.getElementById('validationAlert');
+      const validationMessage = document.getElementById('validationMessage');
+
+      const resRestEndTime = document.getElementById('resRestEndTime');
+      const resExtraDays = document.getElementById('resExtraDays');
+      const resRestSubtitle = document.getElementById('resRestSubtitle');
+      const resDeviceLabel = document.getElementById('resDeviceLabel');
+      const resUsageRange = document.getElementById('resUsageRange');
+
+      const resUsageDuration = document.getElementById('resUsageDuration');
+      const resUsageMinutes = document.getElementById('resUsageMinutes');
+      const resMultiplier = document.getElementById('resMultiplier');
+      const resMultiplierDetail = document.getElementById('resMultiplierDetail');
+      const resRestDuration = document.getElementById('resRestDuration');
+      const resRestMinutes = document.getElementById('resRestMinutes');
+
+      const resProportionText = document.getElementById('resProportionText');
+      const barUsage = document.getElementById('barUsage');
+      const barRest = document.getElementById('barRest');
+      const tlStart = document.getElementById('tlStart');
+      const tlEndUsage = document.getElementById('tlEndUsage');
+      const tlEndRest = document.getElementById('tlEndRest');
+
+      const breakdownBadge = document.getElementById('breakdownBadge');
+      const breakdownList = document.getElementById('breakdownList');
+      const breakdownTotal = document.getElementById('breakdownTotal');
+
+      const referenceTableBody = document.getElementById('referenceTableBody');
+      const referenceTableContainer = document.getElementById('referenceTableContainer');
+      const btnToggleTable = document.getElementById('btnToggleTable');
+
+      const historyList = document.getElementById('historyList');
+      const historyEmpty = document.getElementById('historyEmpty');
+      const btnClearHistory = document.getElementById('btnClearHistory');
+
+      // =========================================================================
+      // 3. FUNCIONES AUXILIARES DE TIEMPO Y FORMATO
+      // =========================================================================
+
+      /**
+       * Devuelve la hora actual (más un desplazamiento opcional en minutos) en formato "HH:MM".
+       */
+      function getCurrentTimeHHMM(offsetMinutes = 0) {
+        const now = new Date(Date.now() + offsetMinutes * 60000);
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      /**
+       * Convierte una cadena "HH:MM" a minutos desde las 00:00 (0 a 1439).
+       */
+      function parseTimeToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return null;
+        const [h, m] = timeStr.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      /**
+       * Convierte minutos totales (puede ser decimal y >= 1440) a { hhmm, seconds, extraDays }.
+       */
+      function formatMinutesToClock(totalMinutes) {
+        const totalSeconds = Math.round(totalMinutes * 60);
+        const secondsPerDay = 86400;
+        const extraDays = Math.floor(totalSeconds / secondsPerDay);
+        const daySeconds = ((totalSeconds % secondsPerDay) + secondsPerDay) % secondsPerDay;
+
+        const hh = Math.floor(daySeconds / 3600);
+        const mm = Math.floor((daySeconds % 3600) / 60);
+        const ss = daySeconds % 60;
+
+        const hhStr = String(hh).padStart(2, '0');
+        const mmStr = String(mm).padStart(2, '0');
+        const ssStr = String(ss).padStart(2, '0');
+
+        return {
+          hhmm: ss > 0 ? `${hhStr}:${mmStr}:${ssStr}` : `${hhStr}:${mmStr}`,
+          shortHHMM: `${hhStr}:${mmStr}`,
+          seconds: ss,
+          extraDays,
+        };
+      }
+
+      /**
+       * Formatea una duración en minutos (puede tener decimales) a formato legible "Xh Ym" o "Xh Ym Zs".
+       */
+      function formatDuration(minutes) {
+        const totalSeconds = Math.round(minutes * 60);
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+
+        const parts = [];
+        if (h > 0) parts.push(`${h}h`);
+        if (m > 0 || (h > 0 && s > 0)) {
+          parts.push(h > 0 ? `${String(m).padStart(2, '0')}m` : `${m}m`);
+        }
+        if (s > 0) {
+          parts.push(`${String(s).padStart(2, '0')}s`);
+        }
+        return parts.length > 0 ? parts.join(' ') : '0m';
+      }
+
+      /**
+       * Formatea un número de minutos para etiquetas de rango (ej. 90 -> "1h 30m").
+       */
+      function formatRangeMark(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m}m`;
+        if (m === 0) return `${h}h`;
+        return `${h}h ${m}m`;
+      }
+
+      /**
+       * Formatea números eliminando ceros decimales innecesarios.
+       */
+      function formatDecimal(num, maxDecimals = 2) {
+        return Number(num.toFixed(maxDecimals)).toString();
+      }
+
+      // =========================================================================
+      // 4. MOTOR DE CÁLCULO PROGRESIVO POR TRAMOS
+      // =========================================================================
+
+      /**
+       * Calcula el tiempo de descanso progresivo por tramos.
+       * - Primer bloque: hasta 60 min.
+       * - Bloques siguientes: cada 30 min.
+       * - Celular: ×1.5 en la 1ª h, +0.5 por cada 30m extra (2.0, 2.5, 3.0...).
+       * - Computadora: ×1.0 en la 1ª h, +0.5 por cada 30m extra (1.5, 2.0, 2.5...).
+       * - TV: 80% de Computadora (×0.8 en la 1ª h, +0.4 por cada 30m extra).
+       */
+      function calculateProgressiveRest(usageMinutes, device) {
+        const breakdown = [];
+        let remaining = usageMinutes;
+        let tierIndex = 0;
+        let totalRestMinutes = 0;
+
+        while (remaining > 0) {
+          const blockLimit = tierIndex === 0 ? 60 : 30;
+          const blockMinutes = Math.min(remaining, blockLimit);
+          const startMin = tierIndex === 0 ? 0 : 60 + (tierIndex - 1) * 30;
+          const endMin = startMin + blockLimit;
+
+          let multiplier;
+          if (device === 'celular') {
+            multiplier = 1.5 + tierIndex * 0.5;
+          } else if (device === 'computadora') {
+            multiplier = 1.0 + tierIndex * 0.5;
+          } else {
+            // TV = 80% de Computadora
+            multiplier = Number(((1.0 + tierIndex * 0.5) * 0.8).toFixed(4));
+          }
+
+          const restForBlock = blockMinutes * multiplier;
+          totalRestMinutes += restForBlock;
+
+          breakdown.push({
+            tierIndex,
+            startMin,
+            endMin,
+            blockLimit,
+            minutes: blockMinutes,
+            isFull: blockMinutes === blockLimit,
+            multiplier,
+            restMinutes: restForBlock,
+          });
+
+          remaining -= blockMinutes;
+          tierIndex++;
+        }
+
+        const effectiveMultiplier = usageMinutes > 0 ? totalRestMinutes / usageMinutes : 0;
+
+        return {
+          totalRestMinutes,
+          effectiveMultiplier,
+          breakdown,
+        };
+      }
+
+      // =========================================================================
+      // 5. RENDERIZADO DE INTERFAZ
+      // =========================================================================
+
+      /**
+       * Actualiza el estilo visual del selector de dispositivos.
+       */
+      function updateDeviceButtonsUI() {
+        deviceButtons.forEach((btn) => {
+          const isSelected = btn.dataset.device === state.device;
+          btn.setAttribute('aria-checked', String(isSelected));
+
+          if (isSelected) {
+            btn.classList.add('border-indigo-600', 'bg-indigo-50/70', 'text-indigo-700', 'shadow-sm');
+            btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-600', 'hover:border-slate-300', 'hover:bg-slate-50');
+          } else {
+            btn.classList.remove('border-indigo-600', 'bg-indigo-50/70', 'text-indigo-700', 'shadow-sm');
+            btn.classList.add('border-slate-200', 'bg-white', 'text-slate-600', 'hover:border-slate-300', 'hover:bg-slate-50');
+          }
+        });
+      }
+
+      /**
+       * Renderiza la tabla de referencia resaltando los tramos completos y el tramo parcial activo.
+       */
+      function renderReferenceTable(usageMinutes) {
+        referenceTableBody.innerHTML = '';
+
+        REFERENCE_TIERS.forEach((tier) => {
+          const tr = document.createElement('tr');
+          let statusBadge = '';
+
+          if (usageMinutes > 0) {
+            const isFull = usageMinutes >= tier.end;
+            const isPartial = usageMinutes > tier.start && usageMinutes < tier.end;
+
+            if (isFull) {
+              tr.className = 'bg-indigo-50/70 font-medium text-indigo-950 transition-colors';
+              statusBadge = '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-700">Completo</span>';
+            } else if (isPartial) {
+              tr.className = 'bg-emerald-50/80 font-semibold text-emerald-950 transition-colors';
+              statusBadge = '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-700">Activo</span>';
+            } else {
+              tr.className = 'hover:bg-slate-50/70 transition-colors';
+            }
+          } else {
+            tr.className = 'hover:bg-slate-50/70 transition-colors';
+          }
+
+          const colClass = (dev) =>
+            state.device === dev ? 'font-bold text-indigo-700' : 'text-slate-600';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <span>${tier.label}</span>${statusBadge}
+            </td>
+            <td class="py-2.5 px-4 tabular-nums ${colClass('celular')}">${tier.celular}</td>
+            <td class="py-2.5 px-4 tabular-nums ${colClass('computadora')}">${tier.pc}</td>
+            <td class="py-2.5 px-4 tabular-nums ${colClass('tv')}">${tier.tv}</td>
+          `;
+          referenceTableBody.appendChild(tr);
+        });
+      }
+
+      /**
+       * Renderiza el desglose paso a paso de los tramos aplicados.
+       */
+      function renderBreakdown(breakdown, totalRestMinutes) {
+        breakdownList.innerHTML = '';
+
+        if (!breakdown || breakdown.length === 0) {
+          breakdownBadge.textContent = '0 tramos';
+          breakdownList.innerHTML = '<div class="py-3 text-slate-400 text-center">Ingresa un rango horario válido para ver el desglose.</div>';
+          breakdownTotal.textContent = '--';
+          return;
+        }
+
+        breakdownBadge.textContent = breakdown.length === 1 ? '1 tramo' : `${breakdown.length} tramos`;
+
+        breakdown.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'py-2.5 flex items-center justify-between gap-3';
+
+          const rangeLabel = `${formatRangeMark(item.startMin)} – ${formatRangeMark(item.endMin)}`;
+          const tagHtml = item.isFull
+            ? '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Completo</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Parcial</span>';
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0">
+                ${item.tierIndex + 1}
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-medium text-slate-800">${rangeLabel}</span>
+                  ${tagHtml}
+                </div>
+                <div class="text-[11px] text-slate-500 tabular-nums">
+                  ${item.minutes} min × ${formatDecimal(item.multiplier, 2)}
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 tabular-nums">
+              <div class="font-semibold text-slate-900">${formatDuration(item.restMinutes)}</div>
+              <div class="text-[11px] text-slate-400">${formatDecimal(item.restMinutes, 1)} min</div>
+            </div>
+          `;
+          breakdownList.appendChild(row);
+        });
+
+        breakdownTotal.textContent = `${formatDuration(totalRestMinutes)} (${formatDecimal(totalRestMinutes, 1)} min)`;
+      }
+
+      /**
+       * Limpia el panel de resultados cuando hay una validación pendiente.
+       */
+      function resetResultsUI() {
+        resRestEndTime.textContent = '--:--';
+        resExtraDays.classList.add('hidden');
+        resRestSubtitle.textContent = 'Ajusta las horas de inicio y fin para calcular el descanso.';
+        resDeviceLabel.textContent = DEVICE_LABELS[state.device];
+        resUsageRange.textContent = '--:-- → --:--';
+
+        resUsageDuration.textContent = '--';
+        resUsageMinutes.textContent = '-- min';
+        resMultiplier.textContent = '--';
+        resMultiplierDetail.textContent = '--';
+        resRestDuration.textContent = '--';
+        resRestMinutes.textContent = '-- min';
+
+        resProportionText.textContent = '--% uso · --% descanso';
+        barUsage.style.width = '0%';
+        barRest.style.width = '0%';
+        tlStart.textContent = '--:--';
+        tlEndUsage.textContent = '--:--';
+        tlEndRest.textContent = '--:--';
+
+        renderBreakdown([], 0);
+        renderReferenceTable(0);
+        btnSaveHistory.disabled = true;
+        state.lastCalculation = null;
+      }
+
+      /**
+       * Ejecuta el cálculo completo y actualiza toda la interfaz.
+       */
+      function calculateAndRender() {
+        try {
+          const startStr = startTimeInput.value;
+          const endStr = endTimeInput.value;
+          const startMin = parseTimeToMinutes(startStr);
+          const endMin = parseTimeToMinutes(endStr);
+
+          resDeviceLabel.textContent = DEVICE_LABELS[state.device];
+
+          // Validar que ambos campos tengan hora
+          if (startMin === null || endMin === null) {
+            midnightNotice.classList.add('hidden');
+            midnightNotice.classList.remove('flex');
+            validationMessage.textContent = 'Ingresa la hora de inicio y la hora de fin para calcular.';
+            validationAlert.classList.remove('hidden');
+            validationAlert.classList.add('flex');
+            resetResultsUI();
+            return;
+          }
+
+          // Validar que las horas no sean idénticas
+          if (startMin === endMin) {
+            midnightNotice.classList.add('hidden');
+            midnightNotice.classList.remove('flex');
+            validationMessage.textContent = 'La hora de inicio y fin son iguales. Debe haber al menos 1 minuto de uso.';
+            validationAlert.classList.remove('hidden');
+            validationAlert.classList.add('flex');
+            resetResultsUI();
+            return;
+          }
+
+          // Ocultar alerta de validación
+          validationAlert.classList.add('hidden');
+          validationAlert.classList.remove('flex');
+
+          // Manejo de cruce de medianoche
+          let crossesMidnight = false;
+          let usageMinutes = endMin - startMin;
+          if (usageMinutes < 0) {
+            usageMinutes += 1440;
+            crossesMidnight = true;
+          }
+
+          if (crossesMidnight) {
+            midnightNotice.classList.remove('hidden');
+            midnightNotice.classList.add('flex');
+          } else {
+            midnightNotice.classList.add('hidden');
+            midnightNotice.classList.remove('flex');
+          }
+
+          // Calcular descanso progresivo
+          const { totalRestMinutes, effectiveMultiplier, breakdown } = calculateProgressiveRest(
+            usageMinutes,
+            state.device
+          );
+
+          // Hora de fin de descanso (sumando el descanso a la hora de fin de uso)
+          const endUsageAbsolute = crossesMidnight ? endMin + 1440 : endMin;
+          const restEndAbsolute = endUsageAbsolute + totalRestMinutes;
+          const restEndClock = formatMinutesToClock(restEndAbsolute);
+
+          // Actualizar tarjeta principal
+          resRestEndTime.textContent = restEndClock.hhmm;
+          if (restEndClock.extraDays > 0) {
+            resExtraDays.textContent = restEndClock.extraDays === 1 ? '+1 día' : `+${restEndClock.extraDays} días`;
+            resExtraDays.classList.remove('hidden');
+          } else {
+            resExtraDays.classList.add('hidden');
+          }
+
+          resRestSubtitle.textContent = `Descanso de ${formatDuration(totalRestMinutes)} tras ${formatDuration(usageMinutes)} de uso.`;
+          resUsageRange.textContent = `${startStr} → ${endStr}${crossesMidnight ? ' (+1d)' : ''}`;
+
+          // Actualizar tarjetas de resumen
+          resUsageDuration.textContent = formatDuration(usageMinutes);
+          resUsageMinutes.textContent = `${usageMinutes} min`;
+
+          resMultiplier.textContent = `×${formatDecimal(effectiveMultiplier, 2)}`;
+          const firstMult = breakdown[0].multiplier;
+          const lastMult = breakdown[breakdown.length - 1].multiplier;
+          resMultiplierDetail.textContent =
+            breakdown.length === 1
+              ? `Tramo único (×${formatDecimal(firstMult, 2)})`
+              : `De ×${formatDecimal(firstMult, 2)} a ×${formatDecimal(lastMult, 2)}`;
+
+          resRestDuration.textContent = formatDuration(totalRestMinutes);
+          resRestMinutes.textContent = `${formatDecimal(totalRestMinutes, 1)} min`;
+
+          // Actualizar barra proporcional
+          const totalCycle = usageMinutes + totalRestMinutes;
+          const usagePct = (usageMinutes / totalCycle) * 100;
+          const restPct = 100 - usagePct;
+
+          barUsage.style.width = `${usagePct.toFixed(1)}%`;
+          barRest.style.width = `${restPct.toFixed(1)}%`;
+          resProportionText.textContent = `${Math.round(usagePct)}% uso · ${Math.round(restPct)}% descanso`;
+
+          tlStart.textContent = startStr;
+          tlEndUsage.textContent = `${endStr}${crossesMidnight ? ' (+1d)' : ''}`;
+          tlEndRest.textContent = `${restEndClock.shortHHMM}${restEndClock.extraDays > 0 ? ` (+${restEndClock.extraDays}d)` : ''}`;
+
+          // Actualizar desglose y tabla de referencia
+          renderBreakdown(breakdown, totalRestMinutes);
+          renderReferenceTable(usageMinutes);
+
+          // Guardar último cálculo en estado
+          state.lastCalculation = {
+            id: Date.now(),
+            device: state.device,
+            deviceLabel: DEVICE_LABELS[state.device],
+            startStr,
+            endStr,
+            crossesMidnight,
+            usageMinutes,
+            totalRestMinutes,
+            effectiveMultiplier,
+            restEndHHMM: restEndClock.hhmm,
+            extraDays: restEndClock.extraDays,
+          };
+
+          btnSaveHistory.disabled = false;
+        } catch (err) {
+          console.error('Error al calcular el tiempo de descanso:', err);
+          validationMessage.textContent = 'Ocurrió un error inesperado al calcular. Verifica las horas ingresadas.';
+          validationAlert.classList.remove('hidden');
+          validationAlert.classList.add('flex');
+          resetResultsUI();
+        }
+      }
+
+      /**
+       * Renderiza la lista del historial de cálculos guardados en la sesión.
+       */
+      function renderHistory() {
+        // Eliminar elementos anteriores excepto el contenedor de estado vacío
+        Array.from(historyList.children).forEach((child) => {
+          if (child.id !== 'historyEmpty') {
+            child.remove();
+          }
+        });
+
+        if (state.history.length === 0) {
+          historyEmpty.classList.remove('hidden');
+          btnClearHistory.disabled = true;
+          return;
+        }
+
+        historyEmpty.classList.add('hidden');
+        btnClearHistory.disabled = false;
+
+        state.history.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-slate-50 transition flex items-center justify-between gap-3';
+
+          const badgeColors = {
+            celular: 'bg-indigo-100 text-indigo-700',
+            computadora: 'bg-sky-100 text-sky-700',
+            tv: 'bg-purple-100 text-purple-700',
+          };
+
+          card.innerHTML = `
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${badgeColors[item.device] || 'bg-slate-200 text-slate-700'}">
+                  ${item.deviceLabel}
+                </span>
+                <span class="text-xs font-medium text-slate-600 tabular-nums">
+                  ${item.startStr} → ${item.endStr}${item.crossesMidnight ? ' (+1d)' : ''}
+                </span>
+              </div>
+              <div class="text-xs text-slate-500 tabular-nums">
+                Uso: <strong class="text-slate-700">${formatDuration(item.usageMinutes)}</strong> ·
+                Descanso: <strong class="text-emerald-700">${formatDuration(item.totalRestMinutes)}</strong>
+                (×${formatDecimal(item.effectiveMultiplier, 2)})
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Fin descanso</div>
+              <div class="text-base font-bold text-emerald-700 tabular-nums">
+                ${item.restEndHHMM}${item.extraDays > 0 ? `<span class="text-xs ml-0.5">+${item.extraDays}d</span>` : ''}
+              </div>
+            </div>
+          `;
+
+          historyList.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 6. MANEJADORES DE EVENTOS
+      // =========================================================================
+
+      // Selección de equipo
+      deviceButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.device = btn.dataset.device;
+          updateDeviceButtonsUI();
+          calculateAndRender();
+        });
+      });
+
+      // Cambios en los horarios (cálculo en tiempo real)
+      startTimeInput.addEventListener('input', calculateAndRender);
+      endTimeInput.addEventListener('input', calculateAndRender);
+
+      // Botones rápidos "Ahora"
+      btnStartNow.addEventListener('click', () => {
+        startTimeInput.value = getCurrentTimeHHMM(0);
+        calculateAndRender();
+      });
+
+      btnEndNow.addEventListener('click', () => {
+        endTimeInput.value = getCurrentTimeHHMM(0);
+        calculateAndRender();
+      });
+
+      // Guardar en historial
+      btnSaveHistory.addEventListener('click', () => {
+        if (!state.lastCalculation) return;
+        state.history.unshift({ ...state.lastCalculation, id: Date.now() });
+        renderHistory();
+
+        // Pequeño feedback visual en el botón
+        const originalHTML = btnSaveHistory.innerHTML;
+        btnSaveHistory.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          ¡Guardado!
+        `;
+        btnSaveHistory.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+        btnSaveHistory.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+
+        setTimeout(() => {
+          btnSaveHistory.innerHTML = originalHTML;
+          btnSaveHistory.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btnSaveHistory.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        }, 900);
+      });
+
+      // Limpiar historial
+      btnClearHistory.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+      });
+
+      // Mostrar / ocultar tabla de referencia
+      btnToggleTable.addEventListener('click', () => {
+        state.tableVisible = !state.tableVisible;
+        if (state.tableVisible) {
+          referenceTableContainer.classList.remove('hidden');
+          btnToggleTable.textContent = 'Ocultar';
+        } else {
+          referenceTableContainer.classList.add('hidden');
+          btnToggleTable.textContent = 'Mostrar';
+        }
+      });
+
+      // =========================================================================
+      // 7. INICIALIZACIÓN
+      // =========================================================================
+      function init() {
+        // Valores iniciales por defecto: 1 hora y 45 minutos de uso hasta ahora
+        startTimeInput.value = getCurrentTimeHHMM(-105);
+        endTimeInput.value = getCurrentTimeHHMM(0);
+
+        updateDeviceButtonsUI();
+        renderHistory();
+        calculateAndRender();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
